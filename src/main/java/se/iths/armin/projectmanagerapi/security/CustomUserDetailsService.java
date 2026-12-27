@@ -1,6 +1,5 @@
 package se.iths.armin.projectmanagerapi.security;
 
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -22,9 +21,6 @@ public class CustomUserDetailsService implements UserDetailsService {
         AppUser user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        return User.withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles((user.getUserPosition().name()))
-                .build();
+        return new CustomUserDetails(user);
     }
 }
