@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -15,7 +14,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import se.iths.armin.projectmanagerapi.dto.jwt.LoginRequestDto;
 import se.iths.armin.projectmanagerapi.dto.jwt.TokenResponseDto;
-
 
 import java.security.KeyPair;
 import java.security.interfaces.RSAPublicKey;
@@ -56,7 +54,7 @@ public class AuthService {
                         loginRequestDto.password()
                 )
         );
-        UserDetails principal = (UserDetails) authentication.getPrincipal();
+        CustomUserDetails principal = (CustomUserDetails) authentication.getPrincipal();
 
         List<String> roles = principal.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
@@ -70,7 +68,7 @@ public class AuthService {
                 .issuer(jwtIssuer)
                 .issuedAt(now)
                 .expiresAt(expiresAt)
-                .subject(principal.getUsername())
+                .subject(principal.getUserId().toString())
                 .claim("roles", roles);
 
         JwsHeader jwsHeader = JwsHeader.with(SignatureAlgorithm.RS256)
@@ -82,7 +80,7 @@ public class AuthService {
         ).getTokenValue();
 
         return new TokenResponseDto(
-                accessToken, ChronoUnit.SECONDS.between(now, expiresAt), principal.getUsername(), roles
+                accessToken, ChronoUnit.SECONDS.between(now, expiresAt), principal.getUserId().toString(), roles
         );
 
     }

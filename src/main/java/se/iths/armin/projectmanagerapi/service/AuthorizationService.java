@@ -25,10 +25,10 @@ public class AuthorizationService {
 
     public AppUser getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String email = authentication.getName();
+        Long userId = Long.valueOf(authentication.getName());
 
-        return appUserRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Current user not found"));
+        return appUserRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     public void validateSelfOrAdmin(Long id) {
